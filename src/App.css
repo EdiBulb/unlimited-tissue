@@ -1,0 +1,378 @@
+.app {
+  margin: 0;
+  background: #efece7;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+  background: radial-gradient(120% 90% at 50% 8%, #f6f3ee 0%, #e9e5df 55%, #ddd8d0 100%);
+}
+
+.floor-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(120, 105, 90, 0.06) 0%, rgba(120, 105, 90, 0.11) 100%);
+}
+
+.scene-header {
+  position: absolute;
+  top: 34px;
+  left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eyebrow {
+  font: 600 13px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  letter-spacing: 0.16em;
+  color: #8a8078;
+}
+
+.hint {
+  font: 400 12px/1.5 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  color: #a8a09a;
+}
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+}
+
+/* ============ layered "sheet" ============
+   Each instance sets --cp (clip-path) and --a1/--a2 (crease angle) via
+   inline style; dynamically-dropped pile sheets also set --rot for the
+   settle keyframe. Pile sheets and the two in-box sheets use different
+   layer recipes (see .box-sheet-* / .box-next-* / .box-rising-*). */
+
+.sheet {
+  position: absolute;
+  filter: drop-shadow(0 7px 5px rgba(94, 80, 66, 0.22));
+}
+
+.sheet > div {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cp);
+}
+
+/* pile (fallen + dynamically pulled) sheets ------------------------ */
+
+.sheet-base {
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 243, 238, 0.9) 60%, rgba(232, 227, 220, 0.9) 100%);
+  filter: blur(0.2px);
+}
+
+.sheet > .sheet-ply {
+  inset: -2px 3px 4px -3px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.72) 0%, rgba(240, 236, 230, 0.66) 100%);
+  opacity: 0.55;
+}
+
+.sheet-crease {
+  background:
+    repeating-linear-gradient(var(--a1), rgba(122, 108, 94, 0.032) 0 1px, rgba(255, 255, 255, 0.4) 1px 2.4px, rgba(255, 255, 255, 0) 2.4px 33px),
+    repeating-linear-gradient(var(--a2), rgba(122, 108, 94, 0.022) 0 1px, rgba(255, 255, 255, 0.3) 1px 2px, rgba(255, 255, 255, 0) 2px 51px);
+}
+
+.sheet-crease-band {
+  background: linear-gradient(
+    var(--a1),
+    transparent 26%,
+    rgba(122, 108, 94, 0.045) 28%,
+    rgba(255, 255, 255, 0.45) 30%,
+    transparent 33%,
+    transparent 63%,
+    rgba(122, 108, 94, 0.03) 65%,
+    rgba(255, 255, 255, 0.35) 67%,
+    transparent 70%
+  );
+}
+
+.sheet-shade {
+  background:
+    radial-gradient(70% 55% at 24% 28%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(60% 50% at 82% 76%, rgba(120, 106, 92, 0.07), rgba(120, 106, 92, 0) 72%);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.7), inset 0 -1px 2px rgba(122, 108, 94, 0.1);
+}
+
+.pile-tissue {
+  animation: tissue-settle 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes tissue-settle {
+  0% {
+    transform: rotate(var(--rot, 0deg)) scale(1.03) translateY(-14px);
+    opacity: 0.75;
+  }
+  60% {
+    transform: rotate(var(--rot, 0deg)) scale(1) translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--rot, 0deg)) scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* box ---------------------------------------------------------------- */
+
+.box {
+  position: absolute;
+  left: 50%;
+  bottom: 196px;
+  width: 340px;
+  transform: translateX(-50%);
+  z-index: 20;
+}
+
+.box-sheet-next,
+.box-sheet-rising {
+  left: 50%;
+  bottom: 118px;
+  width: 150px;
+  height: 176px;
+  transform-origin: 50% 100%;
+}
+
+.box-sheet-next {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.box-sheet-rising {
+  z-index: 3;
+  cursor: pointer;
+}
+
+.box-sheet-base {
+  background: linear-gradient(178deg, #ffffff 0%, #fbf9f6 52%, #e9e4dc 100%);
+  filter: blur(0.2px);
+}
+
+.sheet > .box-sheet-ply {
+  inset: -4px 5px 6px -6px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.7) 0%, rgba(238, 234, 228, 0.62) 100%);
+  opacity: 0.6;
+}
+
+.box-sheet-crease {
+  background:
+    repeating-linear-gradient(var(--a1), rgba(122, 108, 94, 0.035) 0 1px, rgba(255, 255, 255, 0.42) 1px 2.4px, rgba(255, 255, 255, 0) 2.4px 29px),
+    repeating-linear-gradient(var(--a2), rgba(122, 108, 94, 0.025) 0 1px, rgba(255, 255, 255, 0.32) 1px 2px, rgba(255, 255, 255, 0) 2px 47px);
+}
+
+.box-next-shade {
+  background: radial-gradient(58% 34% at 34% 12%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(122, 108, 94, 0.14) 0%, rgba(122, 108, 94, 0) 34%);
+}
+
+.box-rising-crease-band {
+  background: linear-gradient(
+    var(--a1),
+    transparent 8%,
+    rgba(122, 108, 94, 0.055) 10%,
+    rgba(255, 255, 255, 0.5) 12.5%,
+    transparent 16%,
+    transparent 27%,
+    rgba(122, 108, 94, 0.04) 29%,
+    rgba(255, 255, 255, 0.4) 31%,
+    transparent 35%,
+    transparent 46%,
+    rgba(122, 108, 94, 0.03) 48%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 54%
+  );
+}
+
+.box-rising-shade {
+  background:
+    radial-gradient(58% 34% at 34% 12%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(46% 30% at 74% 34%, rgba(122, 108, 94, 0.09), rgba(122, 108, 94, 0) 76%),
+    linear-gradient(180deg, rgba(122, 108, 94, 0) 58%, rgba(122, 108, 94, 0.16) 100%);
+}
+
+/* top face: lid + slot ------------------------------------------------ */
+
+.box-lid {
+  position: relative;
+  z-index: 1;
+  height: 104px;
+}
+
+.box-lid-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% / 34%;
+  background: linear-gradient(168deg, #fbd3e4 0%, #f7b6d2 46%, #eb96bb 100%);
+  box-shadow: inset 0 -2px 6px rgba(150, 60, 100, 0.16), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.box-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 176px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #4f3242 0%, #8a6b7a 7%, #c9bdb4 16%, #e8e1d9 26%, #f6f2eb 46%, #ffffff 100%);
+  box-shadow: inset 0 4px 6px rgba(60, 30, 45, 0.5), 0 0 0 3px rgba(240, 175, 203, 0.85), 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.box-slot-shade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 172px;
+  height: 40px;
+  transform: translate(-50%, -68%);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.box-slot-shade-inner {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 42%;
+  bottom: -30%;
+  border-radius: 46% 54% 8% 8% / 70% 72% 8% 8%;
+  background: linear-gradient(180deg, #f7f3ec 0%, #ded7cd 62%, #b9b0a6 100%);
+  filter: blur(0.6px);
+}
+
+.box-slot-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: radial-gradient(60% 120% at 30% 20%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 70%);
+}
+
+/* front lip: hides the base of the standing/rising sheets ------------- */
+
+.box-slot-lip {
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 190px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.box-slot-lip-bg {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(48% 0 0 0);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(70, 36, 50, 0.5) 0%, rgba(214, 140, 172, 0.9) 22%, #f0afcb 46%, #f8c3da 100%);
+  box-shadow: 0 2px 3px -1px rgba(120, 60, 90, 0.3);
+}
+
+.box-slot-lip-shade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 176px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  clip-path: inset(50% 0 0 0);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(60, 30, 45, 0.28) 0%, rgba(60, 30, 45, 0) 34%);
+}
+
+/* front face ----------------------------------------------------------- */
+
+.box-front {
+  position: relative;
+  z-index: 5;
+  margin-top: -30px;
+  height: 132px;
+  border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(100deg, #e589af 0%, #f6b3d1 18%, #fbd0e3 46%, #f2a6c8 78%, #d97ba4 100%);
+  box-shadow: 0 26px 34px -22px rgba(94, 60, 76, 0.55), inset 0 -14px 22px -14px rgba(140, 60, 95, 0.35), inset 2px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+.box-front-top-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, rgba(150, 70, 105, 0.16), rgba(150, 70, 105, 0));
+}
+
+.box-front-bottom-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(180deg, rgba(140, 60, 95, 0), rgba(140, 60, 95, 0.2));
+}
+
+.box-front-label {
+  position: absolute;
+  left: 28px;
+  top: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.box-front-label .brand {
+  font: 600 15px/1 Helvetica, Arial, sans-serif;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 0 rgba(190, 90, 130, 0.35);
+}
+
+.box-front-label .spec {
+  font: 400 9px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.box-front-dot {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+}
+
+.box-contact-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 330px;
+  height: 42px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(94, 74, 60, 0.34), rgba(94, 74, 60, 0) 78%);
+  filter: blur(2px);
+}
